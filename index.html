@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>A Present for Hannah</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #1b1030;
+    color: #fdf7ff;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background-image: radial-gradient(ellipse at 50% 0%, #33205c 0%, #1b1030 60%);
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 28px 20px 40px; text-align: center; }
+
+  h1 { font-size: clamp(26px, 7.5vw, 34px); font-weight: 900; line-height: 1.2; }
+  h1 .pink { color: #ff6b9d; }
+  .sub { margin-top: 10px; font-size: 17px; color: #cfc3e8; line-height: 1.5; }
+  .progress { margin-top: 14px; font-size: 15px; font-weight: 700; color: #ffd166; letter-spacing: .5px; min-height: 20px; }
+
+  /* ---------- GIFT ---------- */
+  .gift-zone { margin: 26px auto 6px; width: 150px; height: 150px; position: relative; }
+  .gift { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); width: 120px; height: 96px; }
+  .gift .box {
+    position: absolute; bottom: 0; left: 0; width: 120px; height: 78px; border-radius: 8px;
+    background: linear-gradient(160deg, #ff6b9d, #c44dff);
+    box-shadow: 0 12px 24px rgba(0,0,0,.45);
+  }
+  .gift .box::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 18px; transform: translateX(-50%); background: #ffd166; }
+  .gift .lid {
+    position: absolute; top: 0; left: -6px; width: 132px; height: 26px; border-radius: 8px;
+    background: linear-gradient(160deg, #ff85ab, #d45cff);
+    box-shadow: 0 6px 14px rgba(0,0,0,.4);
+    transition: transform .7s cubic-bezier(.2,.7,.3,1.2), opacity .7s ease;
+    z-index: 2;
+  }
+  .gift .lid::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 18px; transform: translateX(-50%); background: #ffd166; }
+  .gift .bow { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 30px; z-index: 3; transition: transform .7s ease, opacity .6s ease; }
+  .gift.locked { animation: wiggle 2.4s ease-in-out infinite; }
+  @keyframes wiggle {
+    0%, 100% { transform: translateX(-50%) rotate(0deg); }
+    3% { transform: translateX(-50%) rotate(-2.5deg); }
+    6% { transform: translateX(-50%) rotate(2.5deg); }
+    9% { transform: translateX(-50%) rotate(0deg); }
+  }
+  .gift.open .lid { transform: translate(46px, -64px) rotate(38deg); opacity: 0; }
+  .gift.open .bow { transform: translate(60px, -80px) rotate(80deg); opacity: 0; }
+  .lock-badge {
+    position: absolute; right: 2px; top: 22px; font-size: 30px; z-index: 4;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); transition: opacity .4s ease, transform .4s ease;
+  }
+  .gift.open ~ .lock-badge, .lock-badge.gone { opacity: 0; transform: scale(.4); }
+
+  /* ---------- GAME ---------- */
+  .grid {
+    margin: 22px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    max-width: 340px; transition: opacity .6s ease, transform .6s ease;
+  }
+  .grid.done { opacity: 0; transform: scale(.92); pointer-events: none; }
+  .card { aspect-ratio: 1 / 1.1; perspective: 600px; cursor: pointer; }
+  .card .inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3,.7,.4,1);
+  }
+  .card.flipped .inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  .face.back {
+    background: linear-gradient(150deg, #3a2566, #2a1850);
+    border: 2px solid rgba(255,209,102,.55);
+    font-size: 26px; color: #ffd166; font-weight: 900;
+  }
+  .face.front {
+    background: linear-gradient(150deg, #fff3f8, #ffe3ef);
+    transform: rotateY(180deg); font-size: 44px;
+    box-shadow: inset 0 0 0 2px rgba(196,77,255,.35);
+  }
+  .card.matched { pointer-events: none; }
+  .card.matched .face.front { background: linear-gradient(150deg, #ffe98a, #ffd166); animation: pop .45s ease; }
+  @keyframes pop { 0% { transform: rotateY(180deg) scale(1); } 40% { transform: rotateY(180deg) scale(1.12); } 100% { transform: rotateY(180deg) scale(1); } }
+
+  .moves { margin-top: 18px; font-size: 14px; color: #9d8fc7; }
+  .escape { margin-top: 10px; font-size: 14px; }
+  .escape button {
+    background: none; border: none; color: #8f83b8; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px;
+    display: none;
+  }
+  .escape button.show { display: inline; }
+
+  /* ---------- WIN ---------- */
+  .win { display: none; padding-top: 8px; }
+  .win.show { display: block; animation: rise .7s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+  .win .big { font-size: clamp(42px, 13vw, 62px); font-weight: 900; line-height: 1.08; }
+  .win .big .pink { color: #ff6b9d; }
+  .win .big .gold { color: #ffd166; }
+  .win .from { margin-top: 24px; font-size: 17px; color: #cfc3e8; }
+  .win .names { margin-top: 8px; font-size: 21px; font-weight: 800; line-height: 1.6; }
+  .confetti { position: fixed; top: -12px; width: 10px; height: 16px; z-index: 50; pointer-events: none; border-radius: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gift.locked, .card.matched .face.front, .win.show { animation: none; }
+    .card .inner, .gift .lid, .gift .bow { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Hannah, your present is <span class="pink">locked.</span></h1>
+    <p class="sub">Somebody hid it behind a memory game.<br>Match all 6 pairs to pop it open.</p>
+
+    <div class="gift-zone">
+      <div class="gift locked" id="gift">
+        <div class="lid"></div>
+        <div class="bow">🎀</div>
+        <div class="box"></div>
+      </div>
+      <div class="lock-badge" id="lockBadge">🔒</div>
+    </div>
+
+    <div class="progress" id="progress">0 of 6 pairs</div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="moves" id="moves"></div>
+    <div class="escape"><button id="escapeBtn" type="button">Stuck? Just open it</button></div>
+
+    <div class="win" id="win">
+      <div class="big">Happy<br><span class="pink">Birthday,</span><br><span class="gold">Hannah!</span></div>
+      <p class="from">All our love,</p>
+      <p class="names">Chip &amp; Sarah<br>Henry &amp; Thomas</p>
+    </div>
+  </div>
+
+<script>
+  var SYMBOLS = ['🎂', '🎈', '🧁', '🎁', '🎉', '🌟'];
+  var grid = document.getElementById('grid');
+  var progress = document.getElementById('progress');
+  var movesEl = document.getElementById('moves');
+  var escapeBtn = document.getElementById('escapeBtn');
+  var gift = document.getElementById('gift');
+  var lockBadge = document.getElementById('lockBadge');
+  var win = document.getElementById('win');
+
+  var deck = SYMBOLS.concat(SYMBOLS);
+  // shuffle
+  for (var i = deck.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+  }
+
+  var first = null, lockBoard = false, matched = 0, moves = 0, won = false;
+
+  deck.forEach(function (sym) {
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.symbol = sym;
+    card.innerHTML = '<div class="inner"><div class="face back">?</div><div class="face front">' + sym + '</div></div>';
+    card.addEventListener('click', function () { flip(card); });
+    grid.appendChild(card);
+  });
+
+  function flip(card) {
+    if (lockBoard || won) return;
+    if (card.classList.contains('flipped')) return;
+    card.classList.add('flipped');
+    if (!first) { first = card; return; }
+    moves++;
+    movesEl.textContent = moves + (moves === 1 ? ' move' : ' moves');
+    if (moves >= 15) escapeBtn.classList.add('show');
+    if (first.dataset.symbol === card.dataset.symbol) {
+      var a = first, b = card;
+      a.classList.add('matched'); b.classList.add('matched');
+      first = null;
+      matched++;
+      progress.textContent = matched + ' of 6 pairs';
+      if (matched === 6) setTimeout(winGame, 650);
+    } else {
+      lockBoard = true;
+      var x = first, y = card;
+      first = null;
+      setTimeout(function () {
+        x.classList.remove('flipped'); y.classList.remove('flipped');
+        lockBoard = false;
+      }, 750);
+    }
+  }
+
+  escapeBtn.addEventListener('click', function () {
+    document.querySelectorAll('.card').forEach(function (c) { c.classList.add('flipped', 'matched'); });
+    matched = 6;
+    progress.textContent = '6 of 6 pairs';
+    setTimeout(winGame, 500);
+  });
+
+  function winGame() {
+    if (won) return;
+    won = true;
+    grid.classList.add('done');
+    movesEl.textContent = '';
+    escapeBtn.classList.remove('show');
+    progress.textContent = '';
+    gift.classList.remove('locked');
+    gift.classList.add('open');
+    lockBadge.classList.add('gone');
+    setTimeout(function () { win.classList.add('show'); }, 450);
+    confetti();
+    setTimeout(confetti, 900);
+  }
+
+  function confetti() {
+    var colors = ['#ff6b9d', '#ffd166', '#c44dff', '#4dd8ff', '#fdf7ff'];
+    for (var i = 0; i < 80; i++) {
+      (function (i) {
+        var c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.background = colors[i % colors.length];
+        document.body.appendChild(c);
+        var dx = (Math.random() - 0.5) * 170;
+        var rot = Math.random() * 720 - 360;
+        var dur = 2300 + Math.random() * 1700;
+        c.animate([
+          { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+          { transform: 'translate(' + dx + 'px, 105vh) rotate(' + rot + 'deg)', opacity: 0.9 }
+        ], { duration: dur, easing: 'cubic-bezier(.2,.7,.4,1)', delay: Math.random() * 400 });
+        setTimeout(function () { c.remove(); }, dur + 600);
+      })(i);
+    }
+  }
+</script>
+</body>
+</html>
